@@ -1,0 +1,34 @@
+
+services:
+  # PostgreSQL database with the pgvector extension installed.
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: visa-postgres
+    restart: unless-stopped
+
+    # Read database credentials from the root .env file.
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    # Allow Python running on your Mac to connect to PostgreSQL.
+    ports:
+      - "5432:5432"
+
+    # Preserve database data even if the container is recreated.
+    volumes:
+      - visa_pgdata:/var/lib/postgresql/data
+
+    # Check whether PostgreSQL is ready to accept connections.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  # Docker-managed persistent storage.
+  visa_pgdata:
