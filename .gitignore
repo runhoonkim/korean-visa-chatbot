@@ -1,9 +1,20 @@
+# Virtual environment
 .venv/
-.env
+
+# Cache and junk files
 __pycache__/
 .pytest_cache/
 .DS_Store
 
+# Data
 data/raw/
 data/processed/
+
 chroma_db/
+
+# Environment variables and secrets.
+.env
+.env.*
+
+# Allow the example configuration to be committed.
+!.env.example
