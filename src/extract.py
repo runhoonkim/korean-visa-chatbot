@@ -1,11 +1,23 @@
+"""Extract page text from the visa manual PDFs into one JSON file.
+
+Reads each document listed in DOCUMENTS from data/raw/ and writes one
+record per page to data/processed/pages.json. The document id, title and
+version are copied onto every record so later chunking and retrieval can
+cite the source page.
+
+Usage:
+    python src/extract.py
+"""
+
 import json
 from pathlib import Path
 
-import pymupdf as fitz #PyMuPDF
+import pymupdf as fitz  # PyMuPDF, imported under its old name "fitz"
 
 RAW_DIR = Path("data/raw")
 OUTPUT_DIR = Path("data/processed")
 
+# Source documents: the key is the stable id copied onto each page record.
 DOCUMENTS = {
     "visa_issuance": {
         "filename": "visa_issuance.pdf",
@@ -40,6 +52,8 @@ def extract_pdf(document_id, metadata):
 
     with fitz.open(pdf_path) as doc:
         for page_index, page in enumerate(doc):
+            # sort=True orders blocks top-to-bottom, left-to-right, which
+            # keeps multi-column tables and headings in reading order.
             text = page.get_text("text", sort=True)
 
             pages.append({
@@ -53,6 +67,7 @@ def extract_pdf(document_id, metadata):
     return pages
 
 def main():
+    """Extract every configured document and write data/processed/pages.json."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     all_pages = []
@@ -72,7 +87,7 @@ def main():
         json.dump(
             all_pages,
             f,
-            ensure_ascii=False,
+            ensure_ascii=False,  # keep Korean readable in the JSON
             indent=2,
         )
 

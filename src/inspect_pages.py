@@ -1,3 +1,15 @@
+"""Dump details for PDF pages that looked wrong after extraction.
+
+For each page listed in SUSPICIOUS_PAGES this prints the text, image and
+drawing counts, and saves a 2x PNG under data/processed/qa_pages/ so the
+page can be checked by eye. Page numbers are 1-based, matching the "page"
+field in pages.json. This is a throwaway QA helper; the PNG output dir is
+git-ignored.
+
+Usage:
+    python src/inspect_pages.py
+"""
+
 import fitz
 from pathlib import Path
 
@@ -7,6 +19,7 @@ PDF_FILES = {
     "visa_stay": "data/raw/visa_stay.pdf",
 }
 
+# Pages flagged by src/check_extraction.py; numbers are 1-based.
 SUSPICIOUS_PAGES = {
     "visa_issuance": [278, 346, 354, 398, 440, 450, 453, 456, 482],
     "visa_stay": [1, 48, 128, 130, 480, 541, 583,
@@ -25,8 +38,11 @@ for document_id, pdf_path in PDF_FILES.items():
 
             page = doc[page_number - 1]
 
+            # Unsorted text, to see what PyMuPDF returns before sorting.
             text = page.get_text("text")
 
+            # Lots of images or drawings with little text usually means the
+            # content lives in a figure or a scanned table.
             images = page.get_images(full=True)
             drawings = page.get_drawings()
 
@@ -38,7 +54,7 @@ for document_id, pdf_path in PDF_FILES.items():
             print(f"Drawings: {len(drawings)}")
             print(text[:500])
 
-            # Save a page image for visual inspection
+            # Save a page image at 2x zoom so the PNG text stays readable.
             pix = page.get_pixmap(
                 matrix=fitz.Matrix(2, 2),
                 alpha=False
