@@ -25,6 +25,11 @@ by invited users.
 - Avoid unnecessary dependencies.
 - Do not rewrite working code without explaining why.
 
+## Commits
+- When committing new files, write a proper, specific message for each file.
+- Do not reuse the same message for all files unless it is truly inevitable.
+- Push only when explicitly asked to.
+
 ## Learning preferences
 - Explain the purpose of new libraries and technologies.
 - Explain important design decisions.
